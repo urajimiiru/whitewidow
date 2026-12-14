@@ -1,4 +1,7 @@
 #![cfg_attr(not(target_os = "macos"), allow(dead_code))]
+mod api;
+#[cfg(target_os = "macos")]
+mod app;
 mod discovery;
 #[cfg(target_os = "macos")]
 mod hid;
@@ -80,8 +83,8 @@ fn main() {
         .skip(1)
         .filter(|s| !s.starts_with("-psn_"))
         .collect();
-    if args.is_empty() {
-        println!("WhiteWidow • use --help for commands.");
+    if args.is_empty() || args == ["--smoke-test"] {
+        app::run(!args.is_empty());
     } else if let Err(e) = cli(&args) {
         eprintln!("{e}");
         std::process::exit(1);
