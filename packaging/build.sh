@@ -17,7 +17,7 @@ case "$#" in
     if [[ "$1" != "--universal" ]]; then echo "Use --universal or no arguments" >&2; exit 2; fi
     cargo build --locked --release --target aarch64-apple-darwin --target x86_64-apple-darwin
     lipo -create target/{aarch64,x86_64}-apple-darwin/release/whitewidow -output "$bin"
-    lipo -verify_arch arm64 x86_64 "$bin"
+    lipo "$bin" -verify_arch arm64 x86_64
     ;;
   *) exit 2 ;;
 esac
