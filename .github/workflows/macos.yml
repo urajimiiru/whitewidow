@@ -2,6 +2,7 @@ name: WhiteWidow for Mac
 on:
   push:
     branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
   pull_request:
   workflow_dispatch:
 
@@ -28,12 +29,15 @@ jobs:
           cargo clippy --locked --all-targets
           cargo test --locked
           node --check ui/editor.js
+          node --check ui/controls.js
       - name: Build and verify universal app
         run: bash packaging/build.sh --universal
       - name: Launch AppKit and verify the WebKit bridge without USB access
         run: |
           dist/WhiteWidow.app/Contents/MacOS/whitewidow --smoke-test
           dist/WhiteWidow.app/Contents/MacOS/whitewidow --help
+      - name: Check read-only HID discovery
+        run: dist/WhiteWidow.app/Contents/MacOS/whitewidow --diagnose
       - uses: actions/upload-artifact@v6
         with:
           name: WhiteWidow-universal

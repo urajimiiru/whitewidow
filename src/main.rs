@@ -5,8 +5,11 @@ mod app;
 mod discovery;
 #[cfg(target_os = "macos")]
 mod hid;
+#[cfg(target_os = "macos")]
+mod macos_keys;
 mod profiles;
 mod protocol;
+mod shortcuts;
 
 #[cfg(target_os = "macos")]
 fn scan() -> Result<serde_json::Value, String> {

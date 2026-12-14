@@ -562,6 +562,12 @@ function request(op, fields = {}) {
   });
 }
 window.receive = ({ id, data, error }) => {
+  if (id === 0) {
+    if (error) status(error, "error");
+    else if (data.confirmed) status("Applied " + data.name + " via shortcut.", "ok");
+    else status("Sent " + data.name + " without full confirmation.", "error");
+    return;
+  }
   const task = pending.get(id);
   if (!task) return;
   pending.delete(id);
@@ -641,6 +647,7 @@ $("apply").onclick = async () => {
   }
 };
 function dialog(title, ...nodes) {
+  $("dialog").classList.toggle("wide", ["Keyboard shortcuts", "Lighting presets"].includes(title));
   $("dialogTitle").textContent = title;
   $("content").replaceChildren(...nodes);
   if (!$("dialog").open) $("dialog").showModal();

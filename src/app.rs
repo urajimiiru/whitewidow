@@ -1,7 +1,7 @@
 //! Native AppKit window. The only document is the editor embedded in this binary.
 //! Work is serialized off the UI thread and replies return via the main dispatch queue.
 use crate::api::{Message, Request};
-use crate::{hid, profiles, scan};
+use crate::{hid, macos_keys, profiles, scan, shortcuts};
 use dispatch2::DispatchQueue;
 use objc2::{
     define_class, msg_send, rc::Retained, runtime::ProtocolObject, sel, DefinedClass,
@@ -31,6 +31,23 @@ fn execute(req: Request) -> Result<Value, String> {
             scene,
         } => Ok(json!({"confirmed":hid::apply(link,location,&scene)?})),
         Request::Ready => Ok(json!({})),
+        Request::Bindings => Ok(json!(shortcuts::load()?)),
+        Request::SaveBindings { rules } => {
+            shortcuts::save(&rules)?;
+            Ok(json!({}))
+        }
+        Request::Enable { .. } | Request::Disable => {
+            Err("Shortcut controls require the main thread.".into())
+        }
+        Request::Recall { name, link } => {
+            let scene = profiles::load()?
+                .remove(&name)
+                .ok_or("Shortcut profile is missing.")?;
+            let devices = hid::scan()?;
+            let i = crate::discovery::select(&devices, link)?;
+            let confirmed = hid::apply(link, devices[i].location, &scene)?;
+            Ok(json!({"confirmed":confirmed,"name":name}))
+        }
     }
 }
 
@@ -102,7 +119,8 @@ define_class!(
                 window.setContentView(Some(&view));
                 let html = include_str!("../ui/index.html")
                     .replace("/*STYLES*/", include_str!("../ui/style.css"))
-                    .replace("/*EDITOR*/", include_str!("../ui/editor.js"));
+                    .replace("/*EDITOR*/", include_str!("../ui/editor.js"))
+                    .replace("/*CONTROLS*/", include_str!("../ui/controls.js"));
                 let _ = view.loadHTMLString_baseURL(&NSString::from_str(&html), None);
                 VIEW.with(|cell| cell.set(view).unwrap());
                 window.center();
@@ -161,6 +179,22 @@ define_class!(
                             std::process::exit(0);
                         }
                         return;
+                    }
+                    match message.request {
+                        Request::Enable { rules, link } => {
+                            reply(
+                                id,
+                                macos_keys::enable(rules, self.ivars().tx.clone(), link)
+                                    .map(|_| json!({})),
+                            );
+                            return;
+                        }
+                        Request::Disable => {
+                            macos_keys::disable();
+                            reply(id, Ok(json!({})));
+                            return;
+                        }
+                        _ => (),
                     }
                     if self.ivars().tx.send(message).is_err() {
                         reply(id, Err("Restart WhiteWidow to reconnect.".into()))

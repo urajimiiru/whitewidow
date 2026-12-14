@@ -5,18 +5,22 @@ from playwright.sync_api import sync_playwright
 UI = Path(__file__).resolve().parents[1] / "ui"
 HTML = ((UI / "index.html").read_text()
         .replace("/*STYLES*/", (UI / "style.css").read_text())
+        .replace("/*CONTROLS*/", (UI / "controls.js").read_text())
         .replace("/*EDITOR*/", (UI / "editor.js").read_text()))
 
 # Exercise the exact embedded document with a deterministic native transport.
 BRIDGE = """
 window.log = [];
 window.saved = Object.create(null);
+window.maps = [];
 window.devices = [{link:"usb", location:123}];
 window.confirmed = true;
 window.webkit = {messageHandlers: {widow: {postMessage(raw) {
     const m=JSON.parse(raw);
     window.log.push(m);
     let data={};
+    if(m.op==="bindings") data=window.maps;
+    if(m.op==="savebindings") window.maps=m.rules;
     if(m.op==="scan") data={links:devices,collections:[],notes:[]};
     if(m.op==="save") window.saved[m.name]=m.scene;
     if(m.op==="delete") delete window.saved[m.name];
@@ -82,6 +86,29 @@ def run(page):
     assert last["scene"]["effect"] == "paint" and last["scene"]["iso"]
     assert last["scene"]["pixels"][46] == [161,178,195]
     assert js("document.querySelector('#status').className") == "ok"
+    # Firmware presets change the preview only. No recurring device writes.
+    before = js("window.log.length")
+    for idx in range(10):
+        click("#presets")
+        click(f".presetGrid button:nth-child({idx+1})")
+        assert js("document.querySelector('[data-mode][aria-pressed=true]').dataset.mode") in [
+            "wave","reactive","breathe","starlight","spectrum","static"]
+    assert js("window.log.length") == before
+    click("#shortcuts")
+    click("#content .row button")
+    assert js("window.maps[0].trigger.code") == 263
+    assert js("window.maps[0].action.chord.mods") == 8
+    for label, value in [("Trigger key","256"), ("Action","profile")]:
+        js("""([label,value])=>{const el=document.querySelector('[aria-label="'+label+'"]');
+            el.value=value;el.dispatchEvent(new Event('change'))}""",[label,value])
+    click("#content .row button")
+    assert js("window.maps[1].action.name") == "Evening <kbd>"
+    click("#content>.primary")
+    assert js("window.log.at(-1).op") == "enable"
+    assert js("window.log.at(-1).rules.length") == 2
+    click("#content>.danger")
+    assert js("window.log.at(-1).op") == "disable"
+    click("#close")
     click("#profiles")
     click("#content [title^=Delete]")
     click("#content .danger")

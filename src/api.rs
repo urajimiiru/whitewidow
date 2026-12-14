@@ -24,6 +24,20 @@ pub enum Request {
         scene: Scene,
     },
     Ready,
+    Bindings,
+    SaveBindings {
+        rules: Vec<crate::shortcuts::Rule>,
+    },
+    Enable {
+        rules: Vec<crate::shortcuts::Rule>,
+        link: Option<Link>,
+    },
+    Disable,
+    #[serde(skip)]
+    Recall {
+        name: String,
+        link: Link,
+    },
 }
 #[cfg(test)]
 mod tests {
@@ -46,7 +60,19 @@ mod tests {
                 ..
             }
         ));
+        let rules = json!([
+            {"trigger":{"code":263,"mods":0},"action":{"kind":"keys","chord":{"code":49,"mods":8}}},
+            {"trigger":{"code":256,"mods":4},"action":{"kind":"profile","name":"Reading"}}
+        ]);
+        let request = json!({"op":"enable","id":4,"rules":rules,"link":"usb"});
+        let msg: Message = serde_json::from_value(request).unwrap();
+        let Request::Enable { rules, .. } = msg.request else {
+            panic!("Wrong request kind")
+        };
+        assert_eq!(rules.len(), 2);
+        crate::shortcuts::validate(&rules).unwrap();
         for raw in [
+            json!({"op":"recall","id":0,"link":"usb","name":"Reading"}),
             json!({"op":"raw","id":1}),
             json!({"op":"apply","id":1,"scene":scene,"location":42,"link":"bluetooth"}),
             json!({"op":"save","id":1,"name":"bad","scene":{}}),

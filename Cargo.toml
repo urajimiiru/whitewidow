@@ -4,7 +4,6 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.82"
 description = "Local RGB controller for the BlackWidow V3 Pro on macOS"
-license = "MIT"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
@@ -13,7 +12,7 @@ serde_json = "1"
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6.2"
 objc2-foundation = { version = "0.3.1", default-features = false, features = ["std", "NSObject", "NSString", "NSGeometry", "NSNotification", "NSThread", "NSValue", "NSDictionary"] }
-objc2-app-kit = { version = "0.3.1", default-features = false, features = ["std", "NSApplication", "NSResponder", "NSView", "NSWindow", "NSMenu", "NSMenuItem", "NSRunningApplication", "NSGraphics", "NSAppearance", "NSColor", "objc2-core-foundation"] }
+objc2-app-kit = { version = "0.3.1", default-features = false, features = ["std", "NSApplication", "NSResponder", "NSView", "NSWindow", "NSMenu", "NSMenuItem", "NSRunningApplication", "NSGraphics", "NSAppearance", "NSColor", "NSEvent", "objc2-core-graphics", "objc2-core-foundation"] }
 objc2-web-kit = { version = "0.3.1", default-features = false, features = ["std", "WKWebView", "WKNavigation", "WKNavigationAction", "WKNavigationDelegate", "objc2-core-foundation", "WKWebViewConfiguration", "WKUserContentController", "WKScriptMessageHandler", "WKScriptMessage", "WKFrameInfo", "objc2-app-kit", "block2"] }
 dispatch2 = "0.3"
 block2 = "0.6"

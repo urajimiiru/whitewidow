@@ -45,7 +45,11 @@ pub fn change(name: String, scene: Option<Scene>) -> Result<Profiles, String> {
     } else if profiles.remove(&name).is_none() {
         return Err("Profile no longer exists.".into());
     }
-    let file = path()?;
+    write_json(path()?, &profiles)?;
+    Ok(profiles)
+}
+
+pub fn write_json(file: PathBuf, data: &(impl serde::Serialize + ?Sized)) -> Result<(), String> {
     let write = || -> std::io::Result<()> {
         fs::create_dir_all(file.parent().unwrap())?;
         let temp = file.with_extension(format!("{}.tmp", std::process::id()));
@@ -54,7 +58,7 @@ pub fn change(name: String, scene: Option<Scene>) -> Result<Profiles, String> {
             .write(true)
             .open(&temp)?;
         let result = (|| {
-            stream.write_all(&serde_json::to_vec_pretty(&profiles)?)?;
+            stream.write_all(&serde_json::to_vec_pretty(data)?)?;
             stream.sync_all()?;
             fs::rename(&temp, &file)
         })();
@@ -63,8 +67,7 @@ pub fn change(name: String, scene: Option<Scene>) -> Result<Profiles, String> {
         }
         result
     };
-    write().map_err(|e| format!("Could not save profiles. {e}"))?;
-    Ok(profiles)
+    write().map_err(|e| format!("Could not save settings. {e}"))
 }
 
 #[cfg(test)]

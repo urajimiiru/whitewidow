@@ -18,6 +18,7 @@
   </div>
   <span class="device">BlackWidow V3 Pro</span>
   <div class="spacer"></div>
+  <button id="shortcuts" class="compact"><span>⌘</span> Shortcuts</button>
   <div class="connection"><i id="led"></i><span id="state">Checking…</span><select hidden id="link" aria-label="Connection"></select></div>
   <button id="refresh" class="ghost" title="Rescan devices" aria-label="Rescan devices"></button>
   <button id="help" class="ghost" title="Setup and diagnostics" aria-label="Setup and diagnostics"></button>
@@ -37,7 +38,7 @@
 </section>
 <section class="editor">
   <div class="effects">
-    <h2>Lighting effect</h2>
+    <div class="line"><h2>Lighting effect</h2><button id="presets" class="compact">Presets</button></div>
     <div id="modes"></div>
   </div>
   <div class="settings">
@@ -61,5 +62,6 @@
   <div id="content"></div>
 </dialog>
 <script>/*EDITOR*/</script>
+<script>/*CONTROLS*/</script>
 </body>
 </html>
