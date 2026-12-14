@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="base" x2=".28" y2="1"><stop stop-color="#31353d"/><stop offset="1" stop-color="#0e1014"/></linearGradient>
+ <linearGradient id="light" x2="1" y2=".32"><stop stop-color="#48ffb4"/><stop offset=".48" stop-color="#70dafc"/><stop offset="1" stop-color="#c578ff"/></linearGradient>
+ <filter id="blur" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="25"/></filter>
+ <path id="key" d="M512 94C820 94 930 100 930 512S912 930 512 930 94 920 94 512 112 94 512 94Z"/>
+ <path id="w" d="M162 287 302 357 407 637 512 427 617 637 722 357 862 287 687 777 582 777 512 637 442 777 337 777Z"/>
+</defs>
+<use href="#key" transform="translate(0 17)" opacity=".4" filter="url(#blur)"/>
+<use href="#key" fill="url(#base)" stroke="#4b5057" stroke-width="4"/>
+<use href="#w" fill="url(#light)" filter="url(#blur)" opacity=".45"/>
+<use href="#w" fill="url(#light)" transform="translate(0 12)"/>
+<use href="#w" fill="#f3f8fa"/>
+<path d="m512 216 70 87.5-70 87.5-70-87.5Z" fill="#bafb8b"/>
+</svg>

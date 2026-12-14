@@ -1,0 +1,42 @@
+name: WhiteWidow for Mac
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  universal:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "13.0"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Set up both Mac architectures
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy --target aarch64-apple-darwin,x86_64-apple-darwin
+          rustup default stable
+      - name: Test the Rust controller
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets
+          cargo test --locked
+          node --check ui/editor.js
+      - name: Build and verify universal app
+        run: bash packaging/build.sh --universal
+      - name: Launch AppKit and verify the WebKit bridge without USB access
+        run: |
+          dist/WhiteWidow.app/Contents/MacOS/whitewidow --smoke-test
+          dist/WhiteWidow.app/Contents/MacOS/whitewidow --help
+      - uses: actions/upload-artifact@v6
+        with:
+          name: WhiteWidow-universal
+          path: dist/WhiteWidow-macOS.zip
+          if-no-files-found: error
+          compression-level: 0
